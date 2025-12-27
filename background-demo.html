@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edikted-Style Background Demo</title>
+  <style>
+    /* ============================================
+       RESET & BASE STYLES
+       ============================================ */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      line-height: 1.6;
+      color: #2c3e50;
+      overflow-x: hidden;
+    }
+
+    /* ============================================
+       BACKGROUND LAYERS
+       ============================================ */
+    
+    /* Base gradient layer - soft, neutral tones */
+    /* Tweak colors: Change the hex values below to match your brand */
+    /* Tweak opacity: Adjust the rgba alpha values (0.0 to 1.0) */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      background: 
+        /* Primary gradient - soft beige/cream to light gray */
+        linear-gradient(135deg, 
+          rgba(250, 248, 245, 1) 0%,      /* Warm off-white */
+          rgba(245, 242, 238, 1) 25%,    /* Light beige */
+          rgba(240, 237, 233, 1) 50%,    /* Soft taupe */
+          rgba(235, 232, 228, 1) 75%,    /* Muted beige */
+          rgba(250, 248, 245, 1) 100%    /* Back to warm off-white */
+        );
+      /* Alternative: Cooler tones - uncomment to use */
+      /*
+      background: 
+        linear-gradient(135deg, 
+          rgba(248, 250, 252, 1) 0%,
+          rgba(241, 245, 249, 1) 50%,
+          rgba(248, 250, 252, 1) 100%
+        );
+      */
+    }
+
+    /* Secondary gradient overlay - adds depth and subtle color variation */
+    /* This creates a more sophisticated, layered look */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      /* Subtle radial gradient overlay - adds soft focus point */
+      background: 
+        radial-gradient(
+          circle at 20% 30%, 
+          rgba(255, 255, 255, 0.4) 0%,     /* Bright center - adjust opacity (0.0-1.0) */
+          transparent 50%
+        ),
+        radial-gradient(
+          circle at 80% 70%, 
+          rgba(240, 237, 233, 0.3) 0%,    /* Subtle accent - adjust opacity */
+          transparent 50%
+        );
+      /* Optional: Add a subtle color tint */
+      /* Uncomment to add a warm pink/peach tint */
+      /*
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(255, 245, 240, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(250, 240, 235, 0.15) 0%, transparent 50%);
+      */
+    }
+
+    /* ============================================
+       GRAIN TEXTURE OVERLAY
+       ============================================ */
+    /* Creates a subtle film grain effect using CSS */
+    /* This adds texture without using images */
+    .grain-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: 0.15; /* Tweak opacity: 0.0 (no grain) to 0.3 (more visible) */
+      background-image: 
+        /* Noise pattern created with CSS - creates grain texture */
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.03) 0px,
+          transparent 1px,
+          transparent 2px,
+          rgba(0, 0, 0, 0.03) 3px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(0, 0, 0, 0.03) 0px,
+          transparent 1px,
+          transparent 2px,
+          rgba(0, 0, 0, 0.03) 3px
+        );
+      /* Alternative: More pronounced grain */
+      /*
+      opacity: 0.25;
+      background-image: 
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.05) 0px, transparent 1px, transparent 2px, rgba(0, 0, 0, 0.05) 3px),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0px, transparent 1px, transparent 2px, rgba(0, 0, 0, 0.05) 3px);
+      */
+    }
+
+    /* ============================================
+       CONTENT STYLES
+       ============================================ */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 120px 0 80px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      margin-bottom: 20px;
+      color: #1a1a1a;
+    }
+
+    .hero p {
+      font-size: 1.25rem;
+      color: #666;
+      max-width: 600px;
+      margin: 0 auto 40px;
+      font-weight: 300;
+    }
+
+    .cta-button {
+      display: inline-block;
+      padding: 16px 40px;
+      background: #1a1a1a;
+      color: white;
+      text-decoration: none;
+      border-radius: 4px;
+      font-weight: 500;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .cta-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Product Grid */
+    .products-section {
+      padding: 80px 0;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 300;
+      margin-bottom: 40px;
+      text-align: center;
+      color: #1a1a1a;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 40px;
+      margin-top: 40px;
+    }
+
+    .product-card {
+      background: rgba(255, 255, 255, 0.7); /* Semi-transparent white - tweak opacity */
+      backdrop-filter: blur(10px); /* Adds glassmorphism effect */
+      border-radius: 8px;
+      padding: 20px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+    }
+
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-image {
+      width: 100%;
+      height: 300px;
+      background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+      border-radius: 4px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 0.9rem;
+    }
+
+    .product-title {
+      font-size: 1.1rem;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #1a1a1a;
+    }
+
+    .product-price {
+      font-size: 1rem;
+      color: #666;
+      font-weight: 400;
+    }
+
+    /* ============================================
+       RESPONSIVE DESIGN
+       ============================================ */
+    @media (max-width: 768px) {
+      .hero {
+        padding: 80px 0 60px;
+      }
+
+      .hero h1 {
+        font-size: 2rem;
+      }
+
+      .product-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 20px;
+      }
+
+      .products-section {
+        padding: 60px 0;
+      }
+    }
+
+    /* ============================================
+       UTILITY CLASSES
+       ============================================ */
+    .fade-in {
+      animation: fadeIn 0.8s ease-in;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Grain texture overlay -->
+  <div class="grain-overlay"></div>
+
+  <!-- Hero Section -->
+  <section class="hero fade-in">
+    <div class="container">
+      <h1>Elegant Fashion Collection</h1>
+      <p>Discover timeless pieces crafted with attention to detail and sustainable practices.</p>
+      <a href="#" class="cta-button">Shop Now</a>
+    </div>
+  </section>
+
+  <!-- Product Grid -->
+  <section class="products-section">
+    <div class="container">
+      <h2 class="section-title">Featured Products</h2>
+      <div class="product-grid">
+        <div class="product-card fade-in">
+          <div class="product-image">Product Image</div>
+          <div class="product-title">Classic White Shirt</div>
+          <div class="product-price">$89.00</div>
+        </div>
+        <div class="product-card fade-in">
+          <div class="product-image">Product Image</div>
+          <div class="product-title">Tailored Blazer</div>
+          <div class="product-price">$249.00</div>
+        </div>
+        <div class="product-card fade-in">
+          <div class="product-image">Product Image</div>
+          <div class="product-title">Silk Scarf</div>
+          <div class="product-price">$65.00</div>
+        </div>
+        <div class="product-card fade-in">
+          <div class="product-image">Product Image</div>
+          <div class="product-title">Leather Handbag</div>
+          <div class="product-price">$199.00</div>
+        </div>
+        <div class="product-card fade-in">
+          <div class="product-image">Product Image</div>
+          <div class="product-title">Wool Coat</div>
+          <div class="product-price">$349.00</div>
+        </div>
+        <div class="product-card fade-in">
+          <div class="product-image">Product Image</div>
+          <div class="product-title">Denim Jeans</div>
+          <div class="product-price">$129.00</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal JavaScript for demo purposes -->
+  <script>
+    // Add staggered fade-in animation to product cards
+    document.addEventListener('DOMContentLoaded', function() {
+      const cards = document.querySelectorAll('.product-card');
+      cards.forEach((card, index) => {
+        card.style.animationDelay = `${index * 0.1}s`;
+      });
+    });
+  </script>
+</body>
+</html>
+

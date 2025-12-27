@@ -1,0 +1,312 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: #333;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ============================================
+   EDIKTED-STYLE BACKGROUND LAYERS
+   ============================================ */
+
+/* Base gradient layer - soft, neutral tones */
+/* Tweak colors: Change the hex values below to match your brand */
+/* Tweak opacity: Adjust the rgba alpha values (0.0 to 1.0) */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  background: 
+    /* Primary gradient - soft beige/cream to light gray */
+    linear-gradient(135deg, 
+      rgba(250, 248, 245, 1) 0%,      /* Warm off-white */
+      rgba(245, 242, 238, 1) 25%,    /* Light beige */
+      rgba(240, 237, 233, 1) 50%,    /* Soft taupe */
+      rgba(235, 232, 228, 1) 75%,    /* Muted beige */
+      rgba(250, 248, 245, 1) 100%    /* Back to warm off-white */
+    );
+}
+
+/* Secondary gradient overlay - adds depth and subtle color variation */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  /* Subtle radial gradient overlay - adds soft focus point */
+  background: 
+    radial-gradient(
+      circle at 20% 30%, 
+      rgba(255, 255, 255, 0.4) 0%,     /* Bright center - adjust opacity (0.0-1.0) */
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 80% 70%, 
+      rgba(240, 237, 233, 0.3) 0%,    /* Subtle accent - adjust opacity */
+      transparent 50%
+    );
+  pointer-events: none;
+}
+
+/* Grain texture overlay - creates subtle film grain effect */
+.grain-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.12; /* Tweak opacity: 0.0 (no grain) to 0.3 (more visible) */
+  background-image: 
+    /* Noise pattern created with CSS - creates grain texture */
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.03) 0px,
+      transparent 1px,
+      transparent 2px,
+      rgba(0, 0, 0, 0.03) 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.03) 0px,
+      transparent 1px,
+      transparent 2px,
+      rgba(0, 0, 0, 0.03) 3px
+    );
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  position: relative;
+  z-index: 1;
+}
+
+.header {
+  background-color: rgba(44, 62, 80, 0.95); /* Semi-transparent for glassmorphism */
+  backdrop-filter: blur(10px);
+  color: white;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 1;
+}
+
+.header h1 {
+  margin: 0 0 10px 0;
+}
+
+.header h1 {
+  margin: 0;
+}
+
+.nav {
+  margin-top: 10px;
+}
+
+.nav a {
+  color: white;
+  text-decoration: none;
+  margin-right: 20px;
+  padding: 5px 10px;
+  border-radius: 4px;
+}
+
+.nav a:hover {
+  background-color: #34495e;
+}
+
+.card {
+  background: rgba(255, 255, 255, 0.85); /* Semi-transparent white for glassmorphism */
+  backdrop-filter: blur(10px); /* Adds glassmorphism effect */
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.6); /* Subtle border for depth */
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 500;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.form-group textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.2s;
+}
+
+.btn-primary {
+  background-color: #3498db;
+  color: white;
+}
+
+.btn-primary:hover {
+  background-color: #2980b9;
+}
+
+.btn-danger {
+  background-color: #e74c3c;
+  color: white;
+}
+
+.btn-danger:hover {
+  background-color: #c0392b;
+}
+
+.btn-secondary {
+  background-color: #95a5a6;
+  color: white;
+}
+
+.btn-secondary:hover {
+  background-color: #7f8c8d;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #e74c3c;
+  background-color: #fadbd8;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+}
+
+.success {
+  color: #27ae60;
+  background-color: #d5f4e6;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 15px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+.table th,
+.table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+.table th {
+  background-color: rgba(248, 249, 250, 0.8); /* Semi-transparent for glassmorphism */
+  backdrop-filter: blur(5px);
+  font-weight: 600;
+}
+
+.table tr:hover {
+  background-color: #f8f9fa;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.badge-concept { background-color: #ecf0f1; color: #2c3e50; }
+.badge-design { background-color: #3498db; color: white; }
+.badge-sample { background-color: #9b59b6; color: white; }
+.badge-approved { background-color: #f39c12; color: white; }
+.badge-mass-production { background-color: #27ae60; color: white; }
+.badge-in-stores { background-color: #16a085; color: white; }
+.badge-rebranding { background-color: #e67e22; color: white; }
+
+.filters {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.filters input,
+.filters select {
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.timeline {
+  margin-top: 20px;
+}
+
+.timeline-item {
+  padding: 15px;
+  border-left: 3px solid #3498db;
+  margin-bottom: 10px;
+  background-color: rgba(248, 249, 250, 0.7); /* Semi-transparent for glassmorphism */
+  backdrop-filter: blur(5px);
+  border-radius: 4px;
+}
+
+.timeline-item h4 {
+  margin: 0 0 5px 0;
+}
+
+.timeline-item p {
+  margin: 5px 0;
+  color: #666;
+  font-size: 14px;
+}
+
