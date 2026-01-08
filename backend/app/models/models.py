@@ -4,9 +4,7 @@ from typing import Optional
 
 from sqlalchemy import Column, ForeignKey, Integer, Float, String, DateTime, Table
 
-# Import db explicitly from app.__init__ to avoid conflict with app.db module
-import app
-db = app.db
+from app import db
 from app.domain.enums import GarmentLifecycleState, SupplierOfferStatus, SupplierProductionState
 
 # Association tables
@@ -42,6 +40,13 @@ class Garment(db.Model):
         nullable=False
     )
     base_garment_id = db.Column(db.Integer, db.ForeignKey('garment.id'), nullable=True)
+    # Garment properties
+    category = db.Column(db.String(50), nullable=True)  # Top, Bottom, Outerwear, etc.
+    gender = db.Column(db.String(20), nullable=True)  # Men, Women, Unisex
+    size = db.Column(db.String(20), nullable=True)  # XS, S, M, L, XL, or numeric
+    color = db.Column(db.String(50), nullable=True)
+    fit = db.Column(db.String(20), nullable=True)  # Slim, Regular, Oversized
+    length = db.Column(db.String(20), nullable=True)  # Short, Regular, Long
     created_at = db.Column(db.DateTime, default=datetime.utcnow, nullable=False)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
 
@@ -52,17 +57,82 @@ class Garment(db.Model):
     offers = db.relationship('SupplierOffer', backref='garment', lazy=True, cascade='all, delete-orphan')
     supplier_progress = db.relationship('SupplierProgress', backref='garment', lazy=True, cascade='all, delete-orphan')
 
-    def to_dict(self):
+    def get_offer_status(self) -> Optional[str]:
+        """Calculate offer status indicator.
+        Returns:
+            'in_progress' if any offer is DRAFT, PENDING, or SUBMITTED
+            'all_accepted' if all offers (ignoring REJECTED) are ACCEPTED
+            None if no offers exist or if offers are not loaded
+        """
+        try:
+            # Check if offers relationship exists
+            if not hasattr(self, 'offers'):
+                return None
+            
+            # Try to access offers - this might trigger lazy loading
+            offers = getattr(self, 'offers', None)
+            if offers is None:
+                return None
+            
+            # Convert to list if it's a query result or relationship proxy
+            try:
+                offers_list = list(offers) if offers else []
+            except Exception:
+                # If lazy loading fails (e.g., session closed), return None
+                return None
+            
+            if not offers_list:
+                return None
+            
+            # Filter out rejected offers
+            active_offers = [o for o in offers_list if o.status != SupplierOfferStatus.REJECTED]
+            
+            if not active_offers:
+                return None
+            
+            # Check if any offer is in progress
+            in_progress_statuses = {
+                SupplierOfferStatus.DRAFT,
+                SupplierOfferStatus.PENDING,
+                SupplierOfferStatus.SUBMITTED
+            }
+            
+            has_in_progress = any(o.status in in_progress_statuses for o in active_offers)
+            if has_in_progress:
+                return 'in_progress'
+            
+            # Check if all active offers are accepted
+            all_accepted = all(o.status == SupplierOfferStatus.ACCEPTED for o in active_offers)
+            if all_accepted:
+                return 'all_accepted'
+            
+            return None
+        except Exception:
+            # If there's any error accessing offers, return None
+            return None
+
+    def to_dict(self, include_offer_status: bool = False):
         """Convert to dictionary."""
-        return {
+        result = {
             'id': self.id,
             'name': self.name,
             'description': self.description,
             'lifecycle_state': self.lifecycle_state.value if self.lifecycle_state else None,
             'base_garment_id': self.base_garment_id,
+            'category': self.category,
+            'gender': self.gender,
+            'size': self.size,
+            'color': self.color,
+            'fit': self.fit,
+            'length': self.length,
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None,
         }
+        
+        if include_offer_status:
+            result['offer_status'] = self.get_offer_status()
+        
+        return result
 
 
 class Material(db.Model):

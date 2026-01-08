@@ -4,7 +4,7 @@ from typing import List, Optional
 from sqlalchemy.orm import joinedload
 
 from app import db
-from app.models import Garment
+from app.db.models import Garment
 from app.domain.enums import GarmentLifecycleState
 
 

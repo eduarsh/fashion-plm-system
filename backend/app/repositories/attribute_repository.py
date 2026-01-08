@@ -2,7 +2,7 @@
 from typing import List, Optional
 
 from app import db
-from app.models import Attribute
+from app.db.models import Attribute
 
 
 class AttributeRepository:

@@ -2,7 +2,7 @@
 from typing import List, Optional
 
 from app import db
-from app.models import Supplier, SupplierOffer, SupplierProgress
+from app.db.models import Supplier, SupplierOffer, SupplierProgress
 
 
 class SupplierRepository:

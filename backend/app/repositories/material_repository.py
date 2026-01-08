@@ -2,7 +2,7 @@
 from typing import List, Optional
 
 from app import db
-from app.models import Material
+from app.db.models import Material
 
 
 class MaterialRepository:

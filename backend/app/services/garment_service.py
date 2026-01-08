@@ -1,43 +1,53 @@
 """Garment service: business logic for garments."""
 from typing import List, Optional
 
+from sqlalchemy.orm import joinedload
+
+from app import db
 from app.models import Attribute, Garment, Material
 from app.domain.business_rules import DeletionRule, IncompatibleAttributesRule
 from app.domain.enums import GarmentLifecycleState
-from app.repositories.attribute_repository import AttributeRepository
-from app.repositories.garment_repository import GarmentRepository
-from app.repositories.material_repository import MaterialRepository
 
 
 class GarmentService:
     """Service for garment business logic."""
 
-    def __init__(
-        self,
-        garment_repo: Optional[GarmentRepository] = None,
-        material_repo: Optional[MaterialRepository] = None,
-        attribute_repo: Optional[AttributeRepository] = None,
-    ):
-        self.garment_repo = garment_repo or GarmentRepository()
-        self.material_repo = material_repo or MaterialRepository()
-        self.attribute_repo = attribute_repo or AttributeRepository()
-
-    def get_garment(self, garment_id: int) -> Optional[Garment]:
+    @staticmethod
+    def get_garment(garment_id: int) -> Optional[Garment]:
         """Get a garment by ID."""
-        return self.garment_repo.get_by_id(garment_id)
+        return db.session.query(Garment).filter_by(id=garment_id).first()
 
+    @staticmethod
     def list_garments(
-        self,
         lifecycle_state: Optional[GarmentLifecycleState] = None,
         search: Optional[str] = None,
         page: int = 1,
         page_size: int = 20
     ) -> tuple[List[Garment], int]:
         """List garments with filtering and pagination."""
-        return self.garment_repo.get_all(lifecycle_state, search, page, page_size)
+        # Base query for counting (without joinedload to avoid duplicates)
+        count_query = db.session.query(Garment)
+        
+        # Query with joinedload for fetching items
+        query = db.session.query(Garment).options(joinedload(Garment.offers))
 
+        if lifecycle_state:
+            count_query = count_query.filter_by(lifecycle_state=lifecycle_state)
+            query = query.filter_by(lifecycle_state=lifecycle_state)
+
+        if search:
+            count_query = count_query.filter(Garment.name.ilike(f'%{search}%'))
+            query = query.filter(Garment.name.ilike(f'%{search}%'))
+
+        # Count without joinedload to get accurate count
+        total = count_query.count()
+        # Fetch items with joinedload for offer status calculation
+        items = query.offset((page - 1) * page_size).limit(page_size).all()
+
+        return items, total
+
+    @staticmethod
     def create_garment(
-        self,
         name: str,
         description: Optional[str] = None,
         lifecycle_state: GarmentLifecycleState = GarmentLifecycleState.CONCEPT,
@@ -65,15 +75,17 @@ class GarmentService:
 
         # If this is a variation, inherit materials and attributes from base
         if base_garment_id:
-            base_garment = self.garment_repo.get_by_id(base_garment_id)
+            base_garment = db.session.query(Garment).filter_by(id=base_garment_id).first()
             if base_garment:
                 garment.materials = list(base_garment.materials)
                 garment.attributes = list(base_garment.attributes)
 
-        return self.garment_repo.create(garment)
+        db.session.add(garment)
+        db.session.commit()
+        return garment
 
+    @staticmethod
     def update_garment(
-        self,
         garment_id: int,
         name: Optional[str] = None,
         description: Optional[str] = None,
@@ -86,7 +98,7 @@ class GarmentService:
         length: Optional[str] = None,
     ) -> Optional[Garment]:
         """Update a garment."""
-        garment = self.garment_repo.get_by_id(garment_id)
+        garment = db.session.query(Garment).filter_by(id=garment_id).first()
         if not garment:
             return None
 
@@ -109,31 +121,35 @@ class GarmentService:
         if length is not None:
             garment.length = length
 
-        return self.garment_repo.update(garment)
+        db.session.commit()
+        return garment
 
-    def delete_garment(self, garment_id: int) -> tuple[bool, Optional[str]]:
+    @staticmethod
+    def delete_garment(garment_id: int) -> tuple[bool, Optional[str]]:
         """
         Delete a garment.
         Returns (success, error_message).
         """
-        garment = self.garment_repo.get_by_id(garment_id)
+        garment = db.session.query(Garment).filter_by(id=garment_id).first()
         if not garment:
             return False, "Garment not found"
 
         if not DeletionRule.can_delete(garment.lifecycle_state):
             return False, f"Cannot delete garment in {garment.lifecycle_state.value} state"
 
-        self.garment_repo.delete(garment)
+        db.session.delete(garment)
+        db.session.commit()
         return True, None
 
+    @staticmethod
     def transition_lifecycle_state(
-        self, garment_id: int, to_state: GarmentLifecycleState
+        garment_id: int, to_state: GarmentLifecycleState
     ) -> tuple[bool, Optional[str], Optional[Garment]]:
         """
         Transition garment lifecycle state.
         Returns (success, error_message, garment).
         """
-        garment = self.garment_repo.get_by_id(garment_id)
+        garment = db.session.query(Garment).filter_by(id=garment_id).first()
         if not garment:
             return False, "Garment not found", None
 
@@ -145,44 +161,46 @@ class GarmentService:
             )
 
         garment.lifecycle_state = to_state
-        garment = self.garment_repo.update(garment)
+        db.session.commit()
         return True, None, garment
 
+    @staticmethod
     def set_materials(
-        self, garment_id: int, material_ids: List[int]
+        garment_id: int, material_ids: List[int]
     ) -> tuple[bool, Optional[str], Optional[Garment]]:
         """
         Set materials for a garment (replaces existing).
         Returns (success, error_message, garment).
         """
-        garment = self.garment_repo.get_by_id(garment_id)
+        garment = db.session.query(Garment).filter_by(id=garment_id).first()
         if not garment:
             return False, "Garment not found", None
 
         materials = []
         for material_id in material_ids:
-            material = self.material_repo.get_by_id(material_id)
+            material = db.session.query(Material).filter_by(id=material_id).first()
             if not material:
                 return False, f"Material {material_id} not found", None
             materials.append(material)
 
         garment.materials = materials
-        garment = self.garment_repo.update(garment)
+        db.session.commit()
         return True, None, garment
 
+    @staticmethod
     def set_attributes(
-        self, garment_id: int, attribute_ids: List[int]
+        garment_id: int, attribute_ids: List[int]
     ) -> tuple[bool, Optional[str], Optional[Garment]]:
         """
         Set attributes for a garment (replaces existing).
         Validates incompatible attribute combinations.
         Returns (success, error_message, garment).
         """
-        garment = self.garment_repo.get_by_id(garment_id)
+        garment = db.session.query(Garment).filter_by(id=garment_id).first()
         if not garment:
             return False, "Garment not found", None
 
-        attributes = self.attribute_repo.get_by_ids(attribute_ids)
+        attributes = db.session.query(Attribute).filter(Attribute.id.in_(attribute_ids)).all()
         if len(attributes) != len(attribute_ids):
             return False, "One or more attributes not found", None
 
@@ -193,21 +211,22 @@ class GarmentService:
             return False, f"Incompatible attributes: {', '.join(violations)}", None
 
         garment.attributes = attributes
-        garment = self.garment_repo.update(garment)
+        db.session.commit()
         return True, None, garment
 
+    @staticmethod
     def create_variation(
-        self, base_garment_id: int, name: str, description: Optional[str] = None
+        base_garment_id: int, name: str, description: Optional[str] = None
     ) -> tuple[bool, Optional[str], Optional[Garment]]:
         """
         Create a variation of a base garment.
         Returns (success, error_message, garment).
         """
-        base_garment = self.garment_repo.get_by_id(base_garment_id)
+        base_garment = db.session.query(Garment).filter_by(id=base_garment_id).first()
         if not base_garment:
             return False, "Base garment not found", None
 
-        garment = self.create_garment(
+        garment = GarmentService.create_garment(
             name=name,
             description=description,
             base_garment_id=base_garment_id,

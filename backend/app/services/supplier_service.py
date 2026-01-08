@@ -1,55 +1,48 @@
 """Supplier service: business logic for suppliers and offers."""
 from typing import List, Optional
 
+from app import db
 from app.models import Supplier, SupplierOffer, SupplierProgress
 from app.domain.enums import SupplierOfferStatus, SupplierProductionState
-from app.repositories.supplier_repository import (
-    SupplierOfferRepository,
-    SupplierProgressRepository,
-    SupplierRepository,
-)
 
 
 class SupplierService:
     """Service for supplier business logic."""
 
-    def __init__(
-        self,
-        supplier_repo: Optional[SupplierRepository] = None,
-        offer_repo: Optional[SupplierOfferRepository] = None,
-        progress_repo: Optional[SupplierProgressRepository] = None,
-    ):
-        self.supplier_repo = supplier_repo or SupplierRepository()
-        self.offer_repo = offer_repo or SupplierOfferRepository()
-        self.progress_repo = progress_repo or SupplierProgressRepository()
-
-    def get_supplier(self, supplier_id: int) -> Optional[Supplier]:
+    @staticmethod
+    def get_supplier(supplier_id: int) -> Optional[Supplier]:
         """Get a supplier by ID."""
-        return self.supplier_repo.get_by_id(supplier_id)
+        return db.session.query(Supplier).filter_by(id=supplier_id).first()
 
-    def list_suppliers(self, page: int = 1, page_size: int = 100) -> tuple[List[Supplier], int]:
+    @staticmethod
+    def list_suppliers(page: int = 1, page_size: int = 100) -> tuple[List[Supplier], int]:
         """List suppliers with pagination."""
-        return self.supplier_repo.get_all(page, page_size)
+        query = db.session.query(Supplier)
+        total = query.count()
+        items = query.offset((page - 1) * page_size).limit(page_size).all()
+        return items, total
 
+    @staticmethod
     def create_supplier(
-        self,
         name: str,
         contact_email: Optional[str] = None,
         contact_phone: Optional[str] = None,
     ) -> Supplier:
         """Create a new supplier."""
         supplier = Supplier(name=name, contact_email=contact_email, contact_phone=contact_phone)
-        return self.supplier_repo.create(supplier)
+        db.session.add(supplier)
+        db.session.commit()
+        return supplier
 
+    @staticmethod
     def update_supplier(
-        self,
         supplier_id: int,
         name: Optional[str] = None,
         contact_email: Optional[str] = None,
         contact_phone: Optional[str] = None,
     ) -> Optional[Supplier]:
         """Update a supplier."""
-        supplier = self.supplier_repo.get_by_id(supplier_id)
+        supplier = db.session.query(Supplier).filter_by(id=supplier_id).first()
         if not supplier:
             return None
 
@@ -60,22 +53,26 @@ class SupplierService:
         if contact_phone is not None:
             supplier.contact_phone = contact_phone
 
-        return self.supplier_repo.update(supplier)
+        db.session.commit()
+        return supplier
 
-    def delete_supplier(self, supplier_id: int) -> bool:
+    @staticmethod
+    def delete_supplier(supplier_id: int) -> bool:
         """Delete a supplier."""
-        supplier = self.supplier_repo.get_by_id(supplier_id)
+        supplier = db.session.query(Supplier).filter_by(id=supplier_id).first()
         if not supplier:
             return False
-        self.supplier_repo.delete(supplier)
+        db.session.delete(supplier)
+        db.session.commit()
         return True
 
-    def get_offers_for_garment(self, garment_id: int) -> List[SupplierOffer]:
+    @staticmethod
+    def get_offers_for_garment(garment_id: int) -> List[SupplierOffer]:
         """Get all offers for a garment."""
-        return self.offer_repo.get_by_garment(garment_id)
+        return db.session.query(SupplierOffer).filter_by(garment_id=garment_id).all()
 
+    @staticmethod
     def create_offer(
-        self,
         garment_id: int,
         supplier_id: int,
         price: float,
@@ -94,11 +91,14 @@ class SupplierService:
             moq=moq,
             status=status,
         )
-        return self.offer_repo.create(offer)
+        db.session.add(offer)
+        db.session.commit()
+        return offer
 
+    @staticmethod
     def update_offer(
-        self,
         offer_id: int,
+        supplier_id: Optional[int] = None,
         price: Optional[float] = None,
         currency: Optional[str] = None,
         lead_time_days: Optional[int] = None,
@@ -106,10 +106,12 @@ class SupplierService:
         status: Optional[SupplierOfferStatus] = None,
     ) -> Optional[SupplierOffer]:
         """Update a supplier offer."""
-        offer = self.offer_repo.get_by_id(offer_id)
+        offer = db.session.query(SupplierOffer).filter_by(id=offer_id).first()
         if not offer:
             return None
 
+        if supplier_id is not None:
+            offer.supplier_id = supplier_id
         if price is not None:
             offer.price = price
         if currency is not None:
@@ -121,34 +123,40 @@ class SupplierService:
         if status is not None:
             offer.status = status
 
-        return self.offer_repo.update(offer)
+        db.session.commit()
+        return offer
 
-    def delete_offer(self, offer_id: int) -> bool:
+    @staticmethod
+    def delete_offer(offer_id: int) -> bool:
         """Delete a supplier offer."""
-        offer = self.offer_repo.get_by_id(offer_id)
+        offer = db.session.query(SupplierOffer).filter_by(id=offer_id).first()
         if not offer:
             return False
-        self.offer_repo.delete(offer)
+        db.session.delete(offer)
+        db.session.commit()
         return True
 
-    def get_progress_for_garment(self, garment_id: int) -> List[SupplierProgress]:
-        """Get all supplier progress records for a garment."""
-        return self.progress_repo.get_by_garment(garment_id)
+    @staticmethod
+    def get_progress_for_garment(garment_id: int) -> List[SupplierProgress]:
+        """Get all progress records for a garment."""
+        return db.session.query(SupplierProgress).filter_by(garment_id=garment_id).all()
 
+    @staticmethod
     def create_or_update_progress(
-        self,
         garment_id: int,
         supplier_id: int,
         state: SupplierProductionState,
         reason: Optional[str] = None,
     ) -> SupplierProgress:
         """Create or update supplier progress."""
-        progress = self.progress_repo.get_by_garment_and_supplier(garment_id, supplier_id)
+        progress = db.session.query(SupplierProgress).filter_by(
+            garment_id=garment_id, supplier_id=supplier_id
+        ).first()
+
         if progress:
             progress.state = state
             if reason is not None:
                 progress.reason = reason
-            return self.progress_repo.update(progress)
         else:
             progress = SupplierProgress(
                 garment_id=garment_id,
@@ -156,16 +164,20 @@ class SupplierService:
                 state=state,
                 reason=reason,
             )
-            return self.progress_repo.create(progress)
+            db.session.add(progress)
 
+        db.session.commit()
+        return progress
+
+    @staticmethod
     def transition_progress_state(
-        self, progress_id: int, to_state: SupplierProductionState, reason: Optional[str] = None
+        progress_id: int, to_state: SupplierProductionState, reason: Optional[str] = None
     ) -> tuple[bool, Optional[str], Optional[SupplierProgress]]:
         """
         Transition supplier progress state.
         Returns (success, error_message, progress).
         """
-        progress = self.progress_repo.get_by_id(progress_id)
+        progress = db.session.query(SupplierProgress).filter_by(id=progress_id).first()
         if not progress:
             return False, "Progress record not found", None
 
@@ -179,6 +191,6 @@ class SupplierService:
         progress.state = to_state
         if reason is not None:
             progress.reason = reason
-        progress = self.progress_repo.update(progress)
-        return True, None, progress
 
+        db.session.commit()
+        return True, None, progress

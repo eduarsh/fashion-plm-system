@@ -42,6 +42,14 @@ instance/
 .flaskenv
 .env.local
 .env.*.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+*.cert
+*.crt
+secrets.json
 
 # IDE
 .vscode/
@@ -57,11 +65,16 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
+.yarn/
+.vite/
+.turbo/
+.eslintcache
 
 # Build outputs
 dist/
 build/
 *.tsbuildinfo
+out/
 
 # Testing
 .pytest_cache/
@@ -69,6 +82,16 @@ build/
 htmlcov/
 .tox/
 .hypothesis/
+.nox/
+*.cover
+*.py,cover
+coverage.xml
+*.coveragerc
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.ruff_cache/
 
 # Logs
 *.log
@@ -77,15 +100,45 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
 
 # Temporary files
 *.tmp
 *.temp
 .cache/
+*.bak
+*.orig
+*.swn
+*~.nib
 
 # Alembic
 alembic.ini.bak
+*.sql.backup
 
 # Documentation builds
 docs/_build/
+site/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*.ipynb
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# Backup files
+*.backup
+*.old
+*.save
+
+# Local development
+.local/
+local_settings.py
 
